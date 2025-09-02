@@ -1,0 +1,57 @@
+/* ============================================================================
+   MAIN SCENE LAYOUT
+   Purpose:
+   - Defines the high-level layering of the interactive world.
+   - Establishes three layers:
+       1) .world-background → glows + 3D grid plane
+       2) #mid-bg-canvas    → dynamic starfield/nebula (new, sits between bg + content)
+       3) .world-content    → central message + interactive zones
+   ============================================================================ */
+
+/* Root container for the interactive scene */
+.world-viewport {
+  position: relative;         /* contain absolutely positioned layers */
+  width: 100%;
+  height: 100vh;              /* fill full viewport height */
+  overflow: hidden;           /* clip anything overflowing */
+  display: flex;              /* flex center is fallback if content needs it */
+  justify-content: center;
+  align-items: center;
+  cursor: grab;               /* visual hint for drag navigation */
+}
+
+/* Background layer: contains glowing gradients + CSS 3D grid */
+.world-background {
+  position: absolute;
+  inset: 0;                   /* stretch to full viewport */
+  perspective: 900px;         /* set camera depth for grid tilt illusion */
+  z-index: 0;                 /* bottom-most layer */
+}
+
+/* Midground canvas: starfield/nebula effects (transparent) */
+#mid-bg-canvas {
+  position: absolute;
+  inset: 0;                   /* full viewport coverage */
+  z-index: 5;                 /* above background, below content */
+  pointer-events: none;       /* pass clicks through (no interaction) */
+  background: transparent;    /* preserve glow colors underneath */
+  /* Optional visual tweak:
+     mix-blend-mode: screen;  → additive blend with glows */
+}
+
+/* Foreground content layer: central text, forms, zones injected by JS */
+.world-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 10;                /* sits on top of all background/midground layers */
+  width: 100%;
+  height: 100%;
+  display: flex;              /* center the central-message vertically/horizontally */
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;       /* blocks interactions here; zones are separate nodes */
+  will-change: transform;     /* performance hint (camera moves this layer) */
+  transition: transform 0.3s ease-out; /* smooth camera recenter/focus transitions */
+}

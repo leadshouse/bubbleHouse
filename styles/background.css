@@ -1,0 +1,160 @@
+/* ============================================================================
+   PATH: styles/background.css
+   PURPOSE: Background visuals (glows + grid) and grid tile base styles.
+            Adds structured content for tiles so forms can inject labels
+            without breaking the debug ID. Supports interactive “option” tiles.
+   RELATED FEATURES: Grid rendering (scripts/grid.js), forms engine option tiles.
+   LANGUAGE: CSS
+   IMPORTS FROM: N/A
+   IMPORTED BY: index.html via <link>
+   LEARNINGS:
+   - Split row/column gaps to avoid visual overlap (large row-gap, small column-gap).
+   - Parent .grid-tile used to center a single ID; now we host a structured
+     .tile-content grid with a label + a small debug ID.
+   ============================================================================ */
+
+/* ---------------------------------------------------------------------------
+   Background: Glows
+   --------------------------------------------------------------------------- */
+.background-glows {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 15% 25%, rgba(255, 0, 128, 0.7), transparent 40%),
+    radial-gradient(circle at 85% 45%, rgba(0, 191, 255, 0.7), transparent 40%),
+    radial-gradient(circle at 50% 90%, rgba(160, 64, 255, 0.5), transparent 60%);
+  background-blend-mode: screen;
+  filter: blur(80px);
+  opacity: 0.6;
+}
+
+/* ---------------------------------------------------------------------------
+   Grid Plane (Perspective Context)
+   NOTE: Wrap .background-grid inside this wrapper in HTML.
+         <div class="background-grid-wrapper">
+           <div class="background-grid"> ... </div>
+         </div>
+   --------------------------------------------------------------------------- */
+.background-grid-wrapper {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  perspective: 1000px;            /* fixed camera distance → consistent distortion */
+  perspective-origin: center top; /* tweak viewing point as needed */
+}
+
+.background-grid {
+  position: absolute;
+  inset: -50% -25%;
+  display: grid;
+  grid-template-columns: repeat(var(--grid-cols, 20), 1fr); /* synced via JS */
+
+  /* Spacing (keep row/column independent). Column min set to 3px per spec. */
+  row-gap: clamp(120px, 8%, 200px);       /* vertical spacing */
+  column-gap: clamp(5px, 0.2%, 20px);    /* horizontal spacing (min 3px, max 20px) */
+
+  transform: rotateX(70deg) translateY(20%) scale(1.2);
+  transform-origin: center center;
+  transform-style: preserve-3d;          /* maintain 3D projection for children */
+  will-change: transform;
+  transition: transform 0.3s ease-out;
+}
+
+/* ---------------------------------------------------------------------------
+   Tiles: Base
+   --------------------------------------------------------------------------- */
+
+.grid-tile {
+  /* Keep dark, semi-transparent background */
+  background: rgba(140, 0, 255, 0.3);
+
+  /* Subtle frosted glass effect */
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+
+  /* Existing styling */
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  aspect-ratio: 1 / 1;     /* square */
+  opacity: 0.8;
+
+  /* Smooth interactions */
+  transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.grid-tile:hover {
+  /* Slightly lighter background on hover, still dark */
+  background-color: rgba(0, 0, 0, 0.3);
+  transform: scale(1.05);
+}
+
+
+
+
+/* Debug labels: don't let text expand tracks; center for readability */
+.grid-tile {
+  display: flex;                          /* center the content wrapper */
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;                           /* allow 1fr tracks to shrink */
+  overflow: hidden;                       /* protect layout from long text */
+  white-space: nowrap;                    /* default; override in .tile-label */
+  text-overflow: clip;
+  line-height: 1;
+
+  /* small, predictable default text (applies to plain IDs if no structure) */
+  font-size: clamp(8px, 0.7vw, 12px);
+  font-weight: 600;
+  box-sizing: border-box;
+}
+
+/* ---------------------------------------------------------------------------
+   Tiles: Structured Content (for forms)
+   --------------------------------------------------------------------------- */
+
+/* Wrapper fills the tile and stacks: [label] over [small debug id] */
+.grid-tile .tile-content {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+/* Dynamic option text (from forms engine) */
+.grid-tile .tile-label {
+  white-space: pre-wrap;                  /* override parent nowrap for wrapping */
+  word-break: break-word;                 /* be resilient to long tokens */
+  text-align: center;
+  font-size: clamp(8px, 0.8vw, 12px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* Small, stable debug ID always visible */
+.grid-tile .tile-id {
+  margin-top: 2px;
+  opacity: 0.7;
+  font-size: clamp(7px, 0.6vw, 10px);
+}
+
+/* ---------------------------------------------------------------------------
+   Tiles: Interactive States (option targets)
+   --------------------------------------------------------------------------- */
+.grid-tile.is-option {
+  cursor: pointer;
+  border-color: rgba(0, 191, 255, 0.5);
+  background-color: rgb(0, 49, 68);
+  box-shadow: 0 0 12px rgba(0, 191, 255, 0.25);
+}
+
+.grid-tile.is-option:hover {
+  transform: scale(1.05);
+  background-color: rgb(1, 78, 109);
+}

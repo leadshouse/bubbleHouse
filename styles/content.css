@@ -1,0 +1,65 @@
+/* Central Content (Logo & Message) */
+.central-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: zeroGravityFloat 25s ease-in-out infinite;
+}
+.central-message h1,
+.central-message p {
+  margin: 0;
+  text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+  opacity: 0;
+  animation: fadeRiseUp 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+.central-message h1 {
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 1.1;
+}
+.central-message p {
+  font-size: clamp(1rem, 2.5vw, 1.5rem);
+  font-weight: 400;
+  margin-top: 1rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+.central-message .line-2 { animation-delay: 0.5s; }
+.central-message .line-3 { animation-delay: 1s; }
+#logo-wrapper {
+  position: fixed;
+  top: 2rem;
+  left: 2rem;
+  z-index: 100;
+  pointer-events: auto;
+  width: 100px;
+  height: 100px;
+  animation: fadeRiseUp 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  opacity: 0;
+}
+#logo-wrapper svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+#logo-wrapper text {
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+}
+#logo-wrapper .pulsing-element {
+  animation: pulse 4s ease-in-out infinite, subtleWarp 7s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+#logo-wrapper .bubble { animation: float 14s linear infinite; }
+#logo-wrapper .bubble:nth-child(1) { animation-delay: -1s; animation-duration: 13s; }
+#logo-wrapper .bubble:nth-child(2) { animation-delay: -2.5s; animation-duration: 9.5s; }
+#logo-wrapper .bubble:nth-child(3) { animation-delay: -5s; animation-duration: 15s; }
+#logo-wrapper .bubble:nth-child(4) { animation-delay: -7.2s; animation-duration: 10s; }
+#logo-wrapper .bubble:nth-child(5) { animation-delay: -4s; animation-duration: 12.5s; }
+#logo-wrapper .bubble:nth-child(6) { animation-delay: -8.5s; animation-duration: 8s; }
+#logo-wrapper .bubble:nth-child(7) { animation-delay: -10s; animation-duration: 14s; }
+#logo-wrapper .bubble:nth-child(8) { animation-delay: -11.5s; animation-duration: 11s; }
+#logo-wrapper .bubble:nth-child(9) { animation-delay: -13s; animation-duration: 9s; }
+#logo-wrapper .bubble:nth-child(10) { animation-delay: -9.5s; animation-duration: 16s; }
